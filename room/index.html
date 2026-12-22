@@ -39,10 +39,13 @@ const say=(t,s,id='say')=>{const e=$(id);clearTimeout(e._t);if(!t){e.classList.r
 /* ================= the locked box ================= */
 let DATA={};
 const unlock=async()=>{const bad=m=>{$('gt').textContent=m;return new Promise(()=>{})},k=location.hash.slice(1,23);if(!/^[\w-]{22}$/.test(k))return bad('open the full link');let all;
-  try{const r=await fetch('room.bin?v=7b837e91');if(!r.ok)throw 0;const rd=r.body.getReader(),SZ=16037892;all=new Uint8Array(SZ);let n=0;for(;;){const {done,value}=await rd.read();if(done)break;all.set(value,n);n+=value.length;$('gt').textContent='loading '+Math.min(99,Math.round(100*n/SZ))+'%'}}catch(e){return bad('could not load. check the net and reload')}
+  try{const r=await fetch('room.bin?v=aa70218c');if(!r.ok)throw 0;const rd=r.body.getReader(),SZ=16037892;all=new Uint8Array(SZ);let n=0;for(;;){const {done,value}=await rd.read();if(done)break;all.set(value,n);n+=value.length;$('gt').textContent='loading '+Math.min(99,Math.round(100*n/SZ))+'%'}}catch(e){return bad('could not load. check the net and reload')}
   try{const raw=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')+'=='),c=>c.charCodeAt(0)),key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']),d=await crypto.subtle.decrypt({name:'AES-GCM',iv:all.slice(0,12)},key,all.subarray(12)),L=new DataView(d).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(d,4,L)));let p=4+L;for(const [id,z] of h){DATA[id]=new Uint8Array(d.slice(p,p+z));p+=z}}catch(e){return bad('open the full link')}};
 const url=(id,t)=>URL.createObjectURL(new Blob([DATA[id]],{type:t})),img=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(i);i.src=s});
 
+/* a browser with no 3D gets a clear message instead of a black screen */
+const okGL=(()=>{try{return !!document.createElement('canvas').getContext('webgl2')}catch(e){return false}})();
+if(!okGL){await unlock();$('gt').textContent='this browser cannot show the room.\nopen the same link in Safari or Chrome\non your phone.';$('gs').textContent='';throw new Error('no 3D here')}
 /* ================= three ================= */
 const cv=$('gl'),rn=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});rn.outputColorSpace=THREE.LinearSRGBColorSpace;rn.autoClear=false;rn.setClearColor(0x0c0c0b,1);
 const scene=new THREE.Scene(),bg=new THREE.Scene(),world=new THREE.Group(),cam=new THREE.PerspectiveCamera(64,1,.05,60),ocam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);scene.add(world);
