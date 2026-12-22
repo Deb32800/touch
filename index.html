@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Touch</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0d0d0c;color:#fcf9f4;font:400 17px/1.5 "IBM Plex Mono",ui-monospace,Menlo,monospace;overflow:hidden;overscroll-behavior:none}
+#s{position:fixed;inset:0;margin:auto;width:min(100vw,56.25vh);width:min(100vw,56.25dvh);height:100%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.t{position:absolute;left:0;right:0;text-align:center;opacity:0;transition:opacity 1.1s;pointer-events:none;padding:0 20px;text-shadow:0 0 14px rgba(0,0,0,.55)}
+.on{opacity:1}
+#a,#z{top:9%}#h{bottom:9%;color:#fff;mix-blend-mode:difference;text-shadow:none}
+#go,#re{position:absolute;inset:0;width:100%;background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0}
+#go span{position:absolute;left:0;right:0;bottom:16%}
+#go i{display:block;font-style:normal;opacity:.62;font-size:14px;margin-top:4px}
+#re{inset:auto 0 5% 0;margin:auto;width:120px;height:48px;opacity:0;transition:opacity 1.2s;pointer-events:none;text-shadow:0 0 14px rgba(0,0,0,.6)}
+#re.on{opacity:.9;pointer-events:auto}
+button:focus-visible{outline:1px solid #fcf9f4;outline-offset:-12px}
+[hidden]{display:none!important}
+</style></head><body>
+<div id="s">
+  <canvas id="c" role="img" aria-label="A white figure spinning on black. Moving a finger over it uncovers real colour."></canvas>
+  <p class="t" id="a">my world, before you.</p>
+  <p class="t" id="h">now touch it.</p>
+  <p class="t" id="z">my world, after you.</p>
+  <button id="go" disabled><span><b id="gt" style="font-weight:400">loading</b><i>sound on</i></span></button>
+  <button id="re">again</button>
+</div>
+<script>
+{
+/* ---------- the song: change these four numbers if the music changes ---------- */
+const SONG={loop:[24,48], pre:54, drop:55.5, beat:.75, start:0};
+const REAL_AFTER=3;            // seconds after the drop when the second video starts
+const ENOUGH=.56;              // how much must be uncovered
+
+const $=i=>document.getElementById(i), cv=$('c'), box=$('s');
+const gl=cv.getContext('webgl',{alpha:false,antialias:false,powerPreference:'high-performance'});
+const V='attribute vec2 p;varying vec2 u;void main(){u=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
+const F=`precision highp float;varying vec2 u;
+uniform sampler2D her,real,trail,ink;uniform vec2 res,cell,org,fin;uniform float T,wave,full,into,glow,charge,dimm;
+float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+vec2 cov(vec2 q){float a=res.x/res.y;if(a<.5625)q.x=.5+(q.x-.5)*a/.5625;else q.y=.42+(q.y-.42)*.5625/a;return clamp(q,.002,.998);}
+vec3 col(vec2 q){q=cov(q);return texture2D(her,vec2(q.x*.5,q.y)).rgb;}
+float msk(vec2 q){q=cov(q);return texture2D(her,vec2(.5+clamp(q.x,.004,.996)*.5,q.y)).r;}
+float glyph(vec2 px,float n){vec2 f=fract(px/cell);n=clamp(floor(n),0.,9.);return texture2D(ink,vec2((n+f.x*.98+.01)/10.,f.y)).r;}
+void main(){
+  vec2 px=u*res,id=floor(px/cell),cc=(id+.5)*cell/res;float asp=res.y/res.x;
+  float m=smoothstep(.36,.62,msk(u)),r1=hash(id),n=ns(id*.23)*.6+ns(id*.61+7.)*.4;
+  vec3 INK=vec3(.988,.976,.957),BG=vec3(.051,.051,.047);
+  /* the world she has not touched yet */
+  float e=0.;for(int k=1;k<7;k++){float f=float(k);vec2 c=vec2(.5,.62),q=c+(cc-c)/(1.+.055*f);float a=msk(q),b=msk(q+vec2(.022,0.)),d=msk(q-vec2(0.,.014));e=max(e,(abs(a-b)+abs(a-d))*.62*(1.-f/7.5));}
+  float tw=.5+.5*sin(r1*6.283+T*2.6);
+  float near=exp(-pow(length((cc-fin)*vec2(1.,asp))/.20,2.))*glow;
+  float al=e*(.35+.5*tw)+near*(.30+.5*tw)+charge*(.12+.5*tw)*step(.35,hash(id+floor(T*14.)));
+  vec3 o=BG+INK*glyph(px,3.+floor(hash(id+floor(T*(2.+near*9.)))*7.))*al;
+  o=mix(o,INK,m);
+  /* touched */
+  float tr=texture2D(trail,cc).r;
+  vec2 d=(cc-org)*vec2(1.,asp);float an=fract((atan(d.y,d.x)+1.5708)/6.2832-length(d)*.32+(n-.5)*.10);
+  float w=wave*1.55-(length(d)*.36+an*.34+n*.16);
+  float q=max((tr-.30)*1.5+(n-.5)*.34*(1.-smoothstep(.75,1.,tr)),w*2.6);
+  vec3 C=col(u);float L=dot(col(cc),vec3(.3,.59,.11));
+  float g=glyph(px,1.+pow(L,.7)*9.);
+  if(q>0.){
+    float s=smoothstep(.10,.30,q);
+    vec3 lit=(q<.05)?INK:BG+mix(INK,col(cc)*1.55+.06,smoothstep(.05,.22,q))*g*1.15;
+    o=mix(lit,C,s);
+  }
+  if(full>.5){vec2 b=cov(u);o=texture2D(real,b).rgb;}
+  o*=dimm;o+=(hash(px+fract(T)*91.)-.5)*.028;
+  gl_FragColor=vec4(o*into,1.);
+}`;
+const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(x));return x};
+const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,V));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,F));gl.linkProgram(pr);gl.useProgram(pr);
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+gl.enableVertexAttribArray(0);gl.bindAttribLocation(pr,0,'p');gl.vertexAttribPointer(gl.getAttribLocation(pr,'p'),2,gl.FLOAT,false,0,0);
+const U=n=>gl.getUniformLocation(pr,n), N={};for(const n of ['res','cell','org','fin','T','wave','full','into','glow','charge','dimm'])N[n]=U(n);
+const tex=(i,name)=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);
+  for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,1,1,0,gl.RGB,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0]));gl.uniform1i(U(name),i)};
+['her','real','trail','ink'].forEach((n,i)=>tex(i,n));
+const put=(i,src)=>{gl.activeTexture(gl.TEXTURE0+i);try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,src)}catch(e){}};
+
+/* letters */
+const atlas=()=>{const c=document.createElement('canvas');c.width=320;c.height=40;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,320,40);x.fillStyle='#fff';x.font='600 33px "IBM Plex Mono",Menlo,monospace';x.textAlign='center';x.textBaseline='middle';[...' .:+coa0#B'].forEach((g,i)=>x.fillText(g,i*32+16,21));put(3,c)};
+atlas();if(document.fonts)document.fonts.load('600 33px "IBM Plex Mono"').then(atlas,()=>{});
+
+/* where she has touched */
+const tc=document.createElement('canvas'),tx=tc.getContext('2d',{willReadFrequently:true});let dirty=true;
+const size=()=>{const d=Math.min(devicePixelRatio||1,2),w=Math.round(cv.clientWidth*d),h=Math.round(cv.clientHeight*d);if(!w||!h||(cv.width===w&&cv.height===h))return;
+  const old=document.createElement('canvas');if(tc.width&&tc.height){old.width=tc.width;old.height=tc.height;old.getContext('2d').drawImage(tc,0,0)}
+  cv.width=w;cv.height=h;gl.viewport(0,0,w,h);tc.width=128;tc.height=Math.round(128*h/w);tx.fillStyle='#000';tx.fillRect(0,0,tc.width,tc.height);if(old.width)tx.drawImage(old,0,0,tc.width,tc.height);dirty=true;
+  gl.uniform2f(N.res,w,h);const k=w/54;gl.uniform2f(N.cell,k,k*1.25)};
+const stamp=(x,y,a)=>{const r=18,X=x*128,Y=y*tc.height,g=tx.createRadialGradient(X,Y,0,X,Y,r);g.addColorStop(0,`rgba(255,255,255,${a})`);g.addColorStop(.55,`rgba(255,255,255,${a*.6})`);g.addColorStop(1,'rgba(255,255,255,0)');tx.fillStyle=g;tx.fillRect(X-r,Y-r,2*r,2*r);dirty=true};
+const covered=()=>{const d=tx.getImageData(0,0,tc.width,tc.height).data,w=tc.width,h=tc.height;let a=0,b=0;for(let y=h*.12|0;y<h;y+=3)for(let x=w*.12|0;x<w*.88;x+=3){b++;if(d[(y*w+x)*4]>95)a++}return a/b};
+
+/* files */
+const her=document.createElement('video'),real=document.createElement('video');
+for(const v of [her,real]){v.muted=true;v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.preload='auto';v.style.cssText='position:absolute;width:2px;height:2px;opacity:.01;left:0;top:0;pointer-events:none';box.prepend(v)}
+her.loop=true;
+const say=t=>{$('gt').textContent=t};
+/* the videos are locked. the key is the part of the link after the #, and it is never sent to the server */
+const box4=(async()=>{const k=location.hash.slice(1);if(!/^[\w-]{22}$/.test(k))throw 'open the full link';
+  const r=await fetch('touch.bin');if(!r.ok)throw 'could not load';const rd=r.body.getReader(),all=new Uint8Array(11491196);let n=0;for(;;){const {done,value}=await rd.read();if(done)break;all.set(value,n);n+=value.length;say('loading '+Math.min(99,Math.round(100*n/all.length))+'%')}
+  const raw=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')+'=='),c=>c.charCodeAt(0));let d;
+  try{const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);d=await crypto.subtle.decrypt({name:'AES-GCM',iv:all.slice(0,12)},key,all.subarray(12))}catch(e){throw 'open the full link'}
+  const v=new DataView(d),o=[];let p=16;for(let i=0;i<4;i++){const l=v.getUint32(i*4,true);o.push(d.slice(p,p+l));p+=l}return o})();
+const load=async(i,type)=>new Blob([(await box4)[i]],{type});
+let songBytes=null;
+const vid=(v,f)=>load(f,'video/mp4').then(b=>{v.src=URL.createObjectURL(b)}).then(()=>new Promise(ok=>{v.addEventListener('loadeddata',ok,{once:true});setTimeout(ok,4000);v.load()}));
+const still=new Image();still.onload=()=>{if(her.readyState<2)put(0,still)};load(3,'image/jpeg').then(b=>{still.src=URL.createObjectURL(b)},()=>{});
+Promise.all([vid(her,0),vid(real,1),load(2,'audio/mpeg').then(b=>b.arrayBuffer()).then(b=>{songBytes=b},()=>{})]).then(()=>{$('gt').textContent='tap to begin';$('go').disabled=false;her.play().catch(()=>{})},e=>{say(typeof e==='string'?e:'could not load')});
+
+/* sound */
+let ac,buf,bus,lp,loopSrc,loopAt=0,srcs=[];
+const silence=new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=');silence.loop=true;
+const sound=async()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();silence.play().catch(()=>{});await ac.resume();if(!buf&&songBytes)buf=await new Promise((a,b)=>ac.decodeAudioData(songBytes,a,b));if(buf)loopStart()}catch(e){}};
+const loopStart=()=>{lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=650;lp.Q.value=.4;bus=ac.createGain();const t=ac.currentTime+.05;bus.gain.setValueAtTime(0,t);bus.gain.linearRampToValueAtTime(.62,t+2);lp.connect(bus).connect(ac.destination);loopSrc=ac.createBufferSource();loopSrc.buffer=buf;loopSrc.loop=true;loopSrc.loopStart=SONG.loop[0];loopSrc.loopEnd=SONG.loop[1];loopSrc.connect(lp);loopSrc.start(t,SONG.start);loopAt=t;srcs=[loopSrc]};
+const open=k=>{if(!lp||!bus)return;const t=ac.currentTime;lp.frequency.setTargetAtTime(650*Math.pow(16,k),t,.4);if(t>loopAt+2.1)bus.gain.setTargetAtTime(.62+.38*k,t,.4)};
+const live=()=>ac&&ac.state==='running'&&buf&&loopSrc;
+
+/* story */
+let st='wait',t0=performance.now(),born=0,dropAt=0,fin=[.5,.5],glow=0,down=false,last=null,cov=0,first=0,shown=false,tick=0,endAt=0;
+const org=[.5,.5],now=()=>performance.now()/1000,ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+$('go').addEventListener('click',()=>{if(st!=='wait')return;st='touch';born=now();$('go').hidden=true;her.play().catch(()=>{});real.play().then(()=>{real.pause();real.currentTime=0},()=>{});sound();setTimeout(()=>$('a').classList.add('on'),700);setTimeout(()=>{if(cov<.05)$('h').classList.add('on')},2400)});
+const at=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
+const paint=e=>{if(st!=='touch')return;const p=at(e),q=last||p,n=Math.max(1,Math.ceil(Math.hypot((p[0]-q[0])*128,(p[1]-q[1])*tc.height)/3));for(let i=1;i<=n;i++)stamp(q[0]+(p[0]-q[0])*i/n,q[1]+(p[1]-q[1])*i/n,last?.30:.5);last=p;fin=p;glow=1;if(!first){first=now();$('h').classList.remove('on')}};
+cv.addEventListener('pointerdown',e=>{down=true;last=null;try{cv.setPointerCapture(e.pointerId)}catch(x){}paint(e)});
+cv.addEventListener('pointermove',e=>{if(!down&&e.pointerType!=='mouse')return;const L=e.getCoalescedEvents?e.getCoalescedEvents():[];(L.length?L:[e]).forEach(paint)});
+for(const n of ['pointerup','pointercancel'])cv.addEventListener(n,()=>{down=false;last=null;if(ac&&ac.state!=='running')ac.resume()});
+cv.addEventListener('pointerleave',()=>{if(!down)last=null});
+document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+const finish=()=>{st='pre';org[0]=fin[0];org[1]=fin[1];$('a').classList.remove('on');$('h').classList.remove('on');let wait=.15;
+  if(live()){const t=ac.currentTime,b=SONG.beat;const next=loopAt+Math.ceil((t+.12-loopAt)/b)*b;wait=next-t;bus.gain.cancelScheduledValues(t);bus.gain.setTargetAtTime(0,next-.02,.09);loopSrc.stop(next+.8);const s=ac.createBufferSource(),g=ac.createGain();s.buffer=buf;g.gain.value=1;s.connect(g).connect(ac.destination);s.start(next,SONG.pre);srcs.push(s)}
+  dropAt=now()+wait+SONG.drop-SONG.pre};
+$('re').addEventListener('click',()=>{if(st!=='end')return;$('re').classList.remove('on');$('z').classList.remove('on');srcs.forEach(s=>{try{s.stop()}catch(e){}});real.pause();real.currentTime=0;tx.fillStyle='#000';tx.fillRect(0,0,tc.width,tc.height);dirty=true;cov=0;first=0;last=null;st='touch';born=now();if(ac&&buf)loopStart();$('a').classList.add('on');setTimeout(()=>{if(!first)$('h').classList.add('on')},1600)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(ac)ac.suspend()}else{if(ac)ac.resume();if(st!=='real')her.play().catch(()=>{});else real.play().catch(()=>{})}});
+
+const frame=()=>{requestAnimationFrame(frame);size();const t=now();let wave=0,full=0,charge=0,dimm=1;
+  if(st!=='real'&&st!=='end'&&her.readyState>=2)put(0,her);
+  if(st==='touch'){glow*=down?.99:.95;if(++tick%8===0&&first){cov=covered();open(Math.min(1,cov/ENOUGH));if(cov>.2)$('a').classList.remove('on');if((cov>=ENOUGH&&t-first>5)||(cov>.36&&t-first>40))finish()}}
+  if(st==='pre'){glow*=.95;charge=Math.max(0,Math.min(1,1-(dropAt-t)/1.4))**2;if(t>=dropAt)st='drop'}
+  if(st==='drop'){wave=1-Math.pow(1-Math.min(1,(t-dropAt)/1.7),1.7);if(t>=dropAt+REAL_AFTER-.06&&real.paused)real.play().catch(()=>{});if(t>=dropAt+REAL_AFTER){st='real'}}
+  if(st==='real'||st==='end'){const w=t-dropAt-REAL_AFTER;if(real.readyState>=2)put(1,real);full=1;if(st==='real'){const df=w-real.currentTime;real.playbackRate=Math.abs(df)>.04?1+Math.max(-.12,Math.min(.12,df)):1;if(w>23.6)$('z').classList.add('on');if(real.ended||w>34){st='end';endAt=t;$('re').classList.add('on')}}else dimm=1-.45*ease((t-endAt)/2)}
+  if(dirty){put(2,tc);dirty=false}
+  gl.uniform1f(N.T,t%600);gl.uniform1f(N.wave,wave);gl.uniform1f(N.full,full);gl.uniform1f(N.charge,charge);gl.uniform1f(N.dimm,dimm);gl.uniform1f(N.glow,glow);gl.uniform2f(N.org,org[0],org[1]);gl.uniform2f(N.fin,fin[0],fin[1]);
+  gl.uniform1f(N.into,st==='wait'?.30:.30+.70*ease((t-born)/1.6));
+  gl.drawArrays(gl.TRIANGLES,0,3)};
+frame();
+}
+</script></body></html>
