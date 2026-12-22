@@ -1,0 +1,8 @@
+{
+  "name": "touch",
+  "main": "server/src/index.js",
+  "compatibility_date": "2026-12-01",
+  "ai": { "binding": "AI" },
+  "durable_objects": { "bindings": [{ "name": "HOUSE", "class_name": "House" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["House"] }]
+}
