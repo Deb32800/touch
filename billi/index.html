@@ -48,7 +48,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 </style><script>
 /* the videos and voices are locked. the key is the part of the link after the #, and it never reaches the server */
 window.unlock=async say=>{const fail=m=>{say(m);return new Promise(()=>{})},k=location.hash.slice(1).slice(0,22);if(!/^[\w-]{22}$/.test(k))return fail('open the full link');
-  let all;try{const r=await fetch('billi.bin?v=c21fa407');if(!r.ok)throw 0;const rd=r.body.getReader();all=new Uint8Array(8443909);let n=0;for(;;){const {done,value}=await rd.read();if(done)break;all.set(value,n);n+=value.length;say('loading '+Math.min(99,Math.round(100*n/8443909))+'%')}}catch(e){return fail('could not load. check the net and reload')}
+  let all;try{const r=await fetch('billi.bin?v=6685ccb0');if(!r.ok)throw 0;const rd=r.body.getReader();all=new Uint8Array(8443909);let n=0;for(;;){const {done,value}=await rd.read();if(done)break;all.set(value,n);n+=value.length;say('loading '+Math.min(99,Math.round(100*n/8443909))+'%')}}catch(e){return fail('could not load. check the net and reload')}
   try{const raw=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')+'=='),c=>c.charCodeAt(0)),key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']),d=await crypto.subtle.decrypt({name:'AES-GCM',iv:all.slice(0,12)},key,all.subarray(12)),L=new DataView(d).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(d,4,L)));let p=4+L;window.DATA={};for(const [id,z] of h){window.DATA[id]=new Uint8Array(d.slice(p,p+z));p+=z}}catch(e){return fail('open the full link')}};
 </script></head><body>
 <canvas id="c" role="img" aria-label="A small bedroom at night. A cat girl in a saree and a boy at his gaming desk"></canvas><div id="touch"></div>
@@ -57,4 +57,4 @@ window.unlock=async say=>{const fail=m=>{say(m);return new Promise(()=>{})},k=lo
 <div id="stick"><div id="knob"></div></div><div id="pad"><button id="jump">jump</button><button id="paw"><span id="pw">paw</span></button><button id="meow">MEOW</button></div>
 <div id="title"><div><h1>billi</h1><p>he said 2 minutes. two hours ago.</p></div><div><span id="sl">loading</span><button id="go">make him regret it</button></div></div>
 <div id="end"><div id="st"></div><button id="again">do it again</button></div>
-<script type="module" src="game.js?v=d7acaef2"></script></body></html>
+<script>{const c=document.createElement('canvas');if(!c.getContext('webgl2')){window.nogl=1;document.getElementById('sl').textContent='this browser cannot show 3D. open the same link in Chrome or Safari on your phone'}addEventListener('error',()=>{if(!document.querySelector('.ready'))document.getElementById('sl').textContent='something did not load. open the same link in Chrome or Safari'})}</script><script>if(!window.nogl){const s=document.createElement("script");s.type="module";s.src="game.js?v=d7acaef2";document.body.append(s)}</script></body></html>
