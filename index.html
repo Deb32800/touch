@@ -33,6 +33,7 @@ button:focus-visible{outline:2px solid #fcf9f4;outline-offset:3px}
 /* memory */
 #mem{display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(12,12,11,.86)}
 #mem video{width:76%;aspect-ratio:3/4;object-fit:cover;background:#1a1a18;display:block}
+#mem video.sq{width:100%;aspect-ratio:1}
 #mem p{margin:18px 30px 0;text-align:center;min-height:52px;white-space:pre-line}
 #mem small,#call small{font-size:13px;opacity:.55;margin-top:14px}
 /* call */
@@ -40,6 +41,10 @@ button:focus-visible{outline:2px solid #fcf9f4;outline-offset:3px}
 #call h2{font-size:34px;line-height:1.1;font-weight:600;margin:10px 0 6px}
 #call .b{margin-top:auto;display:flex;gap:16px}
 #call p{margin:34px 0 0;white-space:pre-line}
+/* her voice */
+#sg{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0c0c0b;text-align:center}
+#sg img{width:68%;aspect-ratio:1;object-fit:cover}#sg p{margin:20px 0 0;font-weight:600;font-size:19px}#sg small{font-size:14px;opacity:.6}
+#sg .v{height:44px;margin:22px 0 14px}#sg .v i{animation:none;height:6%;width:4px}.pb{width:68%;height:2px;background:rgba(252,249,244,.22);margin-bottom:26px}.pb i{display:block;height:100%;width:0;background:#fcf9f4}
 /* ban */
 #ban{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:#0c0c0b;padding:0 26px}
 #ban h2{font-size:30px;line-height:1.15;font-weight:600;margin:0 0 10px;color:#e8433f}
@@ -53,7 +58,7 @@ button:focus-visible{outline:2px solid #fcf9f4;outline-offset:3px}
 #end button{margin-top:26px;width:100%}
 #start{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0c0c0b;text-align:center;gap:26px}
 #start small{opacity:.55;font-size:14px}
-#cap{position:absolute;left:0;right:0;top:9%;text-align:center;opacity:0;transition:opacity 1s;pointer-events:none;text-shadow:0 0 14px rgba(0,0,0,.65);white-space:pre-line}
+#cap{position:absolute;left:0;right:0;top:9%;text-align:center;opacity:0;transition:opacity 1s;pointer-events:none;text-shadow:0 0 3px rgba(0,0,0,.9),0 0 12px rgba(0,0,0,.85),0 0 26px rgba(0,0,0,.8);white-space:pre-line}
 #cap.on{opacity:1}#cap.low{top:auto;bottom:8%}
 video.hid{position:absolute;width:2px;height:2px;opacity:.01;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.v i,#nm u{animation:none}}
@@ -65,16 +70,17 @@ video.hid{position:absolute;width:2px;height:2px;opacity:.01;pointer-events:none
   <div id="hud"><span id="h1"></span><span id="h2"></span></div>
   <div id="say"></div>
   <div class="l" id="chat"><h1>world chat, 2020</h1><div id="log"></div><div id="row"></div></div>
-  <div class="l" id="mem"><video id="mv" muted playsinline loop></video><p id="mt"></p><small>tap to keep it</small></div>
+  <div class="l" id="mem"><video id="mv" muted playsinline loop></video><p id="mt"></p><small id="mk">tap to keep it</small></div>
   <div class="l" id="call"><span>incoming call</span><h2>kharab biryani</h2><span id="cs">+91 ••••• •••••</span><p id="ct"></p><div class="b" id="cb"><button id="cn">decline</button><button class="f" id="cy">accept</button></div></div>
   <div class="l" id="ban"><h2 id="bh">account banned</h2><div id="bt"></div><div id="nm"></div><button id="bb" hidden>tap to type</button></div>
+  <div class="l" id="sg"><img id="si" alt=""><p>EVL Bella</p><small>my favourite song. sung by you.</small><div class="v"></div><div class="pb"><i id="sp"></i></div><small id="sk" style="opacity:0;transition:opacity .8s">tap for the next match</small></div>
   <div class="l" id="end"><h2 id="eh">next match:<br>bhai ki shaadi</h2><p class="q" id="eq"></p><div class="p"><span>EVL DEV</span><span>ready</span></div><div class="p"><span>EVL Bella</span><span id="er">waiting</span></div><button class="f" id="eb">ready</button></div>
   <div class="l on" id="start"><div id="sl">loading</div><button class="f" id="sb" hidden>start</button><small>sound on. headphones are better.</small></div>
 </div>
 <script>
 /* the videos and voices are locked. the key is the part of the link after the #, and it never reaches the server */
 window.unlock=async say=>{const fail=m=>{say(m);return new Promise(()=>{})},k=location.hash.slice(1).slice(0,22);if(!/^[\w-]{22}$/.test(k))return fail('open the full link');
-  let all;try{const r=await fetch('duo.bin?v=ac032a9f');if(!r.ok)throw 0;const rd=r.body.getReader();all=new Uint8Array(14833386);let n=0;for(;;){const {done,value}=await rd.read();if(done)break;all.set(value,n);n+=value.length;say('loading '+Math.min(99,Math.round(100*n/14833386))+'%')}}catch(e){return fail('could not load. check the net and reload')}
+  let all;try{const r=await fetch('duo.bin?v=b57c239b');if(!r.ok)throw 0;const rd=r.body.getReader();all=new Uint8Array(21278513);let n=0;for(;;){const {done,value}=await rd.read();if(done)break;all.set(value,n);n+=value.length;say('loading '+Math.min(99,Math.round(100*n/21278513))+'%')}}catch(e){return fail('could not load. check the net and reload')}
   try{const raw=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')+'=='),c=>c.charCodeAt(0)),key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']),d=await crypto.subtle.decrypt({name:'AES-GCM',iv:all.slice(0,12)},key,all.subarray(12)),L=new DataView(d).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(d,4,L)));let p=4+L;window.DATA={};for(const [id,z] of h){window.DATA[id]=new Uint8Array(d.slice(p,p+z));p+=z}}catch(e){return fail('open the full link')}};
 </script>
 <script>
@@ -90,6 +96,7 @@ const T={
   {k:'num',n:'my number',t:'then my number.\nand you saved it as...',call:1},
   {k:'kiss',n:'first kiss',t:'you kissed me first.\nI am still paying it back.'},
   {k:'cheek',n:'your cheeks',t:'best loot on this map.'},
+  {k:'kangna',n:'one kangna',t:'one kangna, and you.\nI can watch this all day.',song:1},
   {k:'night',n:'a normal night',t:'nothing special happened.\nI remember all of it.'}],
  breakup:['I wanna break up','you are so bad guy','I don\'t wanna be with you','I wanna break up','you are so bad guy','I\'m serious'],
  ask:'चलें?',
@@ -116,7 +123,8 @@ const boot=async()=>{ac=new (window.AudioContext||window.webkitAudioContext)();c
 const src=(k,dest,loop)=>{const s=ac.createBufferSource();s.buffer=B[k];s.loop=!!loop;s.connect(dest);return s};
 const startMusic=()=>{musicLp=ac.createBiquadFilter();musicLp.type='lowpass';musicLp.frequency.value=1200;musicG=ac.createGain();musicG.gain.value=0;musicLp.connect(musicG).connect(ac.destination);src('loop',musicLp,true).start();mus(.5,3)};
 const mus=(v,s=1.5,f)=>{if(!musicG)return;musicG.gain.setTargetAtTime(v,ac.currentTime,s/3);if(f)musicLp.frequency.setTargetAtTime(f,ac.currentTime,s/3)};
-let mi=0;const meow=(v=.55)=>{if(!B.meow)return;const c=meowCuts[[0,4,2,8,5,3,9,6][mi++%8]],G=ac.createGain();G.gain.value=v;G.connect(ac.destination);src('meow',G).start(0,c[0],c[1])};
+let mi=0,mewing=null;const hushMeow=()=>{if(mewing){const m=mewing;mewing=null;m.G.gain.setTargetAtTime(0,ac.currentTime,.05);setTimeout(()=>{try{m.s.stop()}catch(e){}},300)}};
+const meow=(v=.85,len,full)=>{if(!B.meow)return;hushMeow();const c=full?meowCuts[3]:meowCuts[mi++%3],d=Math.min(len||99,c[1]),t=ac.currentTime,G=ac.createGain();G.gain.setValueAtTime(v,t);G.gain.setValueAtTime(v,t+Math.max(.05,d-.15));G.gain.linearRampToValueAtTime(0,t+d);G.connect(ac.destination);const s=src('meow',G);s.start(t,c[0],d+.05);mewing={G,s}};
 const blip=(f=520,d=.08,v=.10,ty='triangle')=>{if(!ac)return;const o=ac.createOscillator(),G=ac.createGain(),t=ac.currentTime;o.type=ty;o.frequency.value=f;G.gain.setValueAtTime(0,t);G.gain.linearRampToValueAtTime(v,t+.006);G.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(G).connect(ac.destination);o.start(t);o.stop(t+d+.02)};
 const thud=(v=.5)=>{if(!ac)return;const o=ac.createOscillator(),G=ac.createGain(),t=ac.currentTime;o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(34,t+.5);G.gain.setValueAtTime(v,t);G.gain.exponentialRampToValueAtTime(.001,t+1.1);o.connect(G).connect(ac.destination);o.start(t);o.stop(t+1.2)};
 
@@ -217,17 +225,17 @@ const until=f=>new Promise(r=>{const old=tick;tick=(t,dt)=>{if(f(t,dt)){tick=()=
 /* ================= the story ================= */
 const line=(cls,who,t)=>{const p=document.createElement('p');p.className=cls;const b=document.createElement('b');b.textContent=who+': ';if(who)p.append(b);p.append(t);$('log').append(p);blip(cls?300:460,.06,.06);return p};
 async function chat(){on('start',false);on('chat');await wait(.9);for(const [c,w,t] of T.chat){line(c,w,t);await wait(c?1:1.3)}
-  const b=document.createElement('button');b.className='f';b.textContent='join';$('row').append(b);await tapOn(b);b.remove();meow(.5);line('d','',T.old+' joined.');await wait(1.3);
+  const b=document.createElement('button');b.className='f';b.textContent='join';$('row').append(b);await tapOn(b);b.remove();meow(.7,2.2);line('d','',T.old+' joined.');await wait(1.3);
   const v=document.createElement('div');v.className='v';for(let i=0;i<26;i++){const e=document.createElement('i');e.style.animationDelay=-Math.random()+'s';e.style.animationDuration=.25+Math.random()*.4+'s';v.append(e)}
   const p=line('',T.old,'');$('log').append(v);const q=document.createElement('p');q.style.fontSize='20px';$('log').append(q);for(const ch of T.voice.split(' ')){q.append(ch+' ');blip(620+Math.random()*120,.05,.035);await wait(.27)}
   v.querySelectorAll('i').forEach(e=>e.style.animation='none');await wait(1.1);line('d','',T.voiceNote);await wait(1.2);const c=document.createElement('button');c.textContent='enter the match';$('row').append(c);await tapOn(c)}
-async function memory(it){cut=true;her.vx=her.vy=0;stick=null;meow();const v=$('mv');v.src=V[it.k];v.play().catch(()=>{});$('mt').textContent=it.t;await wait(.12);on('mem');mus(.62,1,3500);await wait(.8);await tapOn($('mem'));on('mem',false);await wait(.35);v.pause();
-  if(it.call){on('call');$('ct').textContent='';let ring=true;(async()=>{while(ring){for(const f of [880,988,880,988]){if(ring)blip(f,.11,.08,'sine');await wait(.12)}await wait(.9)}})();
+async function memory(it){cut=true;her.vx=her.vy=0;stick=null;const v=$('mv');let ks=null;v.classList.toggle('sq',!!it.song);v.loop=!it.song;$('mk').textContent=it.song?'':'tap to keep it';$('mt').textContent=it.t;v.src=V[it.k];if(it.song){meow(.85,1.5);mus(0,.8);v.load();on('mem');await wait(1.45);await v.play().catch(()=>{});if(B.kangsong){const G=ac.createGain();G.gain.value=.42;G.connect(ac.destination);ks={G,s:src('kangsong',G)};ks.s.start(ac.currentTime+.02,v.currentTime+.02)}await wait(5);$('mk').textContent='tap to keep it';await Promise.race([tapOn($('mem')),new Promise(r=>v.addEventListener('ended',r,{once:true}))]);if(ks){ks.G.gain.setTargetAtTime(0,ac.currentTime,.25);setTimeout(()=>ks.s.stop(),1500)}}else{meow();v.play().catch(()=>{});await wait(.12);on('mem');mus(.45,1,3500);await wait(.8);await tapOn($('mem'))}on('mem',false);await wait(.35);v.pause();
+  if(it.call){on('call');$('ct').textContent='';hushMeow();let ring=true;(async()=>{while(ring){for(const f of [880,988,880,988]){if(ring)blip(f,.11,.08,'sine');await wait(.12)}await wait(.9)}})();
     let no=0;const first=await Promise.race([tapOn($('cy')).then(()=>1),tapOn($('cn')).then(()=>0)]);if(!first){$('cs').textContent='you cannot decline me.';$('cn').hidden=true;await tapOn($('cy'))}ring=false;$('cn').hidden=true;$('cy').hidden=true;$('cs').textContent='saved by you';await wait(.7);
-    $('ct').textContent='cab uncle: "beta, why is it\nshowing kharab biryani\non your number?"';blip(500,.08,.08);await wait(3.4);$('ct').textContent+='\n\nTruecaller told everyone.\nthank you for that.';meow(.6);await wait(2.6);const s=document.createElement('small');s.textContent='tap';$('call').append(s);await tapOn($('call'));on('call',false);await wait(.4)}
+    $('ct').textContent='cab uncle: "beta, why is it\nshowing kharab biryani\non your number?"';blip(500,.08,.08);await wait(3.4);$('ct').textContent+='\n\nTruecaller told everyone.\nthank you for that.';meow(.8);await wait(2.6);const s=document.createElement('small');s.textContent='tap';$('call').append(s);await tapOn($('call'));on('call',false);await wait(.4)}
   mus(.5,1.5,1200+got*500);cut=false}
 async function loot(){mode='loot';play=true;on('chat',false);on('hud');$('h1').textContent='2 alive';
-  const pos=[[370,930],[610,800],[290,640],[590,470],[420,215]];items=T.loot.map((l,i)=>({...l,x:pos[i][0],y:pos[i][1]}));for(const it of items){let k=0;while(solid(it.x,it.y)&&k++<40)it.x+=14}
+  const pos=[[370,930],[610,800],[290,640],[590,450],[560,640],[420,215]];items=T.loot.map((l,i)=>({...l,x:pos[i][0],y:pos[i][1]}));for(const it of items){let k=0;while(solid(it.x,it.y)&&k++<40)it.x+=14}
   zone={x:470,y:640,r:1100,tr:1100};await wait(.5);say('drag to walk.\npick up anything in colour.');moved=0;await until(()=>moved>120);say('');
   while(items.some(i=>!i.got)){let it;await until(()=>{const l=items.filter(i=>!i.got).length;$('h2').textContent=got+' / '+items.length+' memories';return it=items.find(i=>!i.got&&Math.hypot(i.x-her.x,(i.y-her.y+24)*.8)<48)});it.got=1;got++;await memory(it);$('h2').textContent=got+' / '+items.length+' memories';
     const q=items.filter(i=>!i.got);if(got>=2&&q.length){const a=[her,...q];zone.tx=a.reduce((n,p)=>n+p.x,0)/a.length;zone.ty=a.reduce((n,p)=>n+p.y,0)/a.length;zone.tr=Math.max(...a.map(p=>Math.hypot(p.x-zone.tx,p.y-zone.ty)))+130;if(got===2)say('the zone is closing. stay close to him.',3)}}
@@ -235,7 +243,7 @@ async function loot(){mode='loot';play=true;on('chat',false);on('hud');$('h1').t
 async function banned(){cut=true;play=false;say('');for(let i=0;i<9;i++){shake=11;blip(90+Math.random()*900,.05,.07,'square');her.show=i%2?.2:1;await wait(.09)}her.show=0;mus(0,.2);thud(.8);await wait(.9);on('hud',false);
   $('bh').textContent='account banned';$('bt').textContent=T.old;$('nm').textContent='';$('bb').hidden=true;on('ban');mode='off';await wait(3.6);on('ban',false);await wait(.9);
   $('bh').textContent='';$('bt').textContent='so you made a new one.';const full=T.neu,n=$('nm'),put=k=>{n.textContent=full.slice(0,k);const u=document.createElement('u');u.textContent='|';n.append(u)};let k=0;put(0);on('ban');await wait(1.2);$('bb').hidden=false;
-  while(k<full.length){await tapOn($('bb'));k=Math.min(full.length,k+(k<4?4:1));put(k);blip(420+k*45,.07,.09)}$('bb').hidden=true;await wait(.7);$('bt').textContent='EVL. same as mine.';meow(.6);await wait(2.6);on('ban',false)}
+  while(k<full.length){await tapOn($('bb'));k=Math.min(full.length,k+(k<4?4:1));put(k);blip(420+k*45,.07,.09)}$('bb').hidden=true;await wait(.7);$('bt').textContent='EVL. same as mine.';meow(.8);await wait(3.2);on('ban',false)}
 async function find(){her.name=T.neu;her.show=1;her.x=500;her.y=1130;cam.x=500;cam.y=1080;him.x=590;him.y=400;him.vx=him.vy=0;him.quiet=true;dark=1;zone={x:490,y:700,r:1100,tr:1100};mode='find';play=true;cut=false;$('h1').textContent='1 alive';$('h2').textContent='';on('hud');await wait(.9);
   let s=null,lp;if(B.him){himG=ac.createGain();himG.gain.value=0;lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=700;himP=ac.createStereoPanner?ac.createStereoPanner():null;if(himP){lp.connect(himG).connect(himP).connect(ac.destination)}else lp.connect(himG).connect(ac.destination);s=src('him',lp,true);s.start()}
   say('it is dark. you lost him.\nfollow my voice.');let nx=0,st=now(),hinted=0;
@@ -250,15 +258,18 @@ async function lastTwo(){on('hud');$('h2').textContent='final zone';$('h1').text
   const at=async(t)=>{const lim=now()+30;while(meetV.currentTime<t&&!meetV.ended&&now()<lim)await wait(.04)},cp=(t,low)=>{$('cap').textContent=t;$('cap').classList.toggle('low',!!low);on('cap')};
   await at(4.6);cp(T.ask);await at(7);on('cap',false);await at(9.4);cp(T.pics[0]);await at(12.5);on('cap',false);await at(13.9);cp(T.pics[1]);await at(17.5);on('cap',false);await at(19.2);cp(T.pics[2],1);await at(22.3);on('cap',false);await at(23.25);
   film.currentTime=0;film.play().catch(()=>{});await wait(.25);show=null;$('cap').classList.remove('low');
-  if(B.hersong){const G=ac.createGain();G.gain.value=.48;G.connect(ac.destination);src('hersong',G).start()}F={t0:now()};await wait(4.2);$('cap').textContent='that is you singing.';on('cap');await wait(4);on('cap',false);await wait(13);$('cap').textContent='last two standing.\nsince 2020.';on('cap');await wait(6.2);on('cap',false);await wait(2.6)}
+  if(B.zaal){const G=ac.createGain();G.gain.value=.42;G.connect(ac.destination);src('zaal',G).start(ac.currentTime+.02,film.currentTime+.02)}F={t0:now()};
+  const lim=now()+50;while(film.currentTime<36.2&&!film.ended&&now()<lim)await wait(.05);$('cap').textContent='last two standing.\nsince 2020.';$('cap').classList.add('low');on('cap');while(film.currentTime<41&&!film.ended&&now()<lim)await wait(.05);on('cap',false);while(!film.ended&&now()<lim)await wait(.05);await wait(.5)}
+async function voice(){F=null;show=null;mode='off';film.pause();g.setTransform(1,0,0,1,0,0);g.fillStyle='#0c0c0b';g.fillRect(0,0,cv.width,cv.height);if(!B.hersong)return;const G=ac.createGain(),an=ac.createAnalyser();G.gain.value=.5;an.fftSize=128;G.connect(an).connect(ac.destination);const bars=$('sg').querySelector('.v');for(let i=0;i<30;i++)bars.append(document.createElement('i'));on('sg');await wait(1.2);const s=src('hersong',G),d=new Uint8Array(64);s.start();let go=true;const st=now(),B_=[...bars.children],fr=()=>{if(!go)return;an.getByteFrequencyData(d);B_.forEach((e,i)=>{e.style.height=Math.max(6,d[2+i]/2.55)+'%'});$('sp').style.width=cl((now()-st)/B.hersong.duration)*100+'%';requestAnimationFrame(fr)};fr();
+  await wait(7);$('sk').style.opacity=.55;await Promise.race([tapOn($('sg')),new Promise(r=>{s.onended=r})]);G.gain.setTargetAtTime(0,ac.currentTime,.3);await wait(.9);go=false;on('sg',false);await wait(.7)}
 async function end(){F=null;mode='off';film.pause();g.setTransform(1,0,0,1,0,0);g.fillStyle='#0c0c0b';g.fillRect(0,0,cv.width,cv.height);mus(.5,3,3000);on('end');await wait(1.4);if(B.last){const G=ac.createGain();G.connect(ac.destination);src('last',G).start()}
   for(const w of T.last.split(' ')){$('eq').append(w+' ');if(!B.last)blip(480,.04,.03);await wait(.3)}
-  await tapOn($('eb'));$('er').textContent='ready';$('eb').hidden=true;meow(.9);await wait(1.3);$('eh').textContent='squad is ready.';const b=document.createElement('button');b.textContent='play again';await wait(2);$('end').append(b);await tapOn(b);location.reload()}
+  await tapOn($('eb'));$('er').textContent='ready';$('eb').hidden=true;mus(.12,.6);meow(1,0,1);await wait(1.1);$('eh').textContent='squad is ready.';$('eq').textContent='';for(let i=0;i<13;i++){$('eq').append(i?' meow':'meow');await wait(.82)}mus(.5,2);const b=document.createElement('button');b.textContent='play again';$('end').append(b);await tapOn(b);location.reload()}
 
 /* ================= go ================= */
-(async()=>{await new Promise(r=>setTimeout(r,60));if(window.unlock)await window.unlock(t=>{$('sl').textContent=t});meowCuts=JSON.parse(new TextDecoder().decode(bytes('d_cuts')));for(const k of ['loop','him','hersong','meow','apna'])raw[k]=bytes('d_'+k);if(has('d_last'))raw.last=bytes('d_last');up1=await img(url('d_him18','image/png'));up2=await img(url('d_him46','image/png'));meetV.src=url('d_meet','video/mp4');meetV.load();for(const l of T.loot){V[l.k]=url('d_'+l.k,'video/mp4');P[l.k]=await img(url('d_'+l.k+'_jpg','image/jpeg'))}sheet=await img(url('d_her','image/png'));film.src=url('d_film','video/mp4');film.load();
+(async()=>{await new Promise(r=>setTimeout(r,60));if(window.unlock)await window.unlock(t=>{$('sl').textContent=t});meowCuts=JSON.parse(new TextDecoder().decode(bytes('d_cuts')));for(const k of ['loop','him','hersong','meow','apna','zaal','kangsong'])raw[k]=bytes('d_'+k);if(has('d_last'))raw.last=bytes('d_last');up1=await img(url('d_him18','image/png'));up2=await img(url('d_him46','image/png'));$('si').src=url('d_cover','image/jpeg');meetV.src=url('d_meet','video/mp4');meetV.load();for(const l of T.loot){V[l.k]=url('d_'+l.k,'video/mp4');P[l.k]=await img(url('d_'+l.k+'_jpg','image/jpeg'))}sheet=await img(url('d_her','image/png'));film.src=url('d_film','video/mp4');film.load();
   $('sl').textContent='a game for two';$('sb').hidden=false;await tapOn($('sb'));boot();for(const v of [film,meetV])v.play().then(()=>{v.pause();v.currentTime=0},()=>{});requestAnimationFrame(loop);
-  await chat();await loot();await banned();await find();await breakup();await lastTwo();await end()})();
+  await chat();await loot();await banned();await find();await breakup();await lastTwo();await voice();await end()})();
 if(/#test/.test(location.hash))window.__d={her,him,get items(){return items},get zone(){return zone},get mode(){return mode},get cut(){return cut},get dark(){return dark}};
 });
 </script>
