@@ -37,6 +37,12 @@ export class House{constructor(st){this.st=st}
     if(!this.made){sql.exec('CREATE TABLE IF NOT EXISTS item(id TEXT PRIMARY KEY,kind TEXT,n INTEGER,size INTEGER,who TEXT,at INTEGER,ok INTEGER,meta TEXT)');sql.exec('CREATE TABLE IF NOT EXISTS piece(id TEXT,i INTEGER,data BLOB,PRIMARY KEY(id,i))');this.made=1}
     const used=()=>Number(sql.exec('SELECT COALESCE(SUM(size),0) s FROM item').one().s),gone=x=>{sql.exec('DELETE FROM piece WHERE id=?',x);sql.exec('DELETE FROM item WHERE id=?',x)};
     if(op==='list')return J({l:sql.exec('SELECT id,kind,n,size,who,at,meta FROM item WHERE ok=1 ORDER BY at DESC').toArray(),used:used(),room:ROOM});
+    /* what each phone remembers, locked. yesterday's copy is kept too */
+    if(op==='sget'||op==='sput'){sql.exec('CREATE TABLE IF NOT EXISTS save(r TEXT PRIMARY KEY,data BLOB,at INTEGER)');const r=u.searchParams.get('r')==='dev'?'dev':'her',row=sql.exec('SELECT data,at FROM save WHERE r=?',r).toArray()[0];
+      if(op==='sget')return row?new Response(row.data,{headers:{...h,'content-type':'application/octet-stream'}}):J({e:'none'},404);
+      if(q.method!=='POST')return J({e:'post'},405);const b=await q.arrayBuffer();if(b.byteLength<20||b.byteLength>1.8e6)return J({e:'big'},413);
+      if(row){const o=sql.exec('SELECT at FROM save WHERE r=?',r+'|old').toArray()[0];if(!o||Date.now()-o.at>864e5)sql.exec('INSERT OR REPLACE INTO save(r,data,at) VALUES(?,?,?)',r+'|old',row.data,Date.now())}
+      sql.exec('INSERT OR REPLACE INTO save(r,data,at) VALUES(?,?,?)',r,b,Date.now());return J({ok:1})}
     if(!/^[0-9a-f]{32}$/.test(id))return J({e:'id'},400);
     const it=sql.exec('SELECT * FROM item WHERE id=?',id).toArray()[0];
     if(op==='get'){const r=sql.exec('SELECT data FROM piece WHERE id=? AND i=?',id,Number(u.searchParams.get('i'))|0).toArray()[0];return r?new Response(r.data,{headers:{...h,'content-type':'application/octet-stream'}}):J({e:'none'},404)}
@@ -51,11 +57,14 @@ export class House{constructor(st){this.st=st}
     if(op==='put'){const i=Number(u.searchParams.get('i'));if(!Number.isInteger(i)||i<0||i>=it.n||it.ok)return J({e:'piece'},400);const d=await q.arrayBuffer();if(!d.byteLength||d.byteLength>PIECE)return J({e:'big'},413);sql.exec('INSERT OR REPLACE INTO piece(id,i,data) VALUES(?,?,?)',id,i,d);return J({ok:1})}
     if(op==='done'){const c=Number(sql.exec('SELECT COUNT(*) c FROM piece WHERE id=?',id).one().c);if(c!==it.n)return J({e:'missing',c},409);sql.exec('UPDATE item SET ok=1,at=? WHERE id=?',Date.now(),id);return J({ok:1})}
     return J({e:'op'},404)}
+  kv(){const q=this.st.storage.sql;if(!this.kvm){q.exec('CREATE TABLE IF NOT EXISTS kv(k TEXT PRIMARY KEY,v TEXT)');this.kvm=1}return q}
   who(){const w={her:0,dev:0};for(const s of this.st.getWebSockets()){const r=s.deserializeAttachment()?.r;if(r&&s.readyState===1)w[r]=1}return w}
   tell(){const m=JSON.stringify({t:'who',...this.who()});for(const s of this.st.getWebSockets())try{s.send(m)}catch(e){}}
-  async fetch(q){const u_=new URL(q.url);if(u_.pathname.startsWith('/m/'))return this.media(q,u_);const r=u_.searchParams.get('r')==='dev'?'dev':'her',[a,b]=Object.values(new WebSocketPair());for(const s of this.st.getWebSockets(r))try{s.serializeAttachment({r:''});s.close(4000,'opened somewhere else')}catch(e){}this.st.acceptWebSocket(b,[r]);b.serializeAttachment({r});this.tell();if(r==='her'){const l=await this.st.storage.get('gifts');if(l&&l.length)b.send(JSON.stringify({t:'notes',l}))}return new Response(null,{status:101,webSocket:a})}
+  async fetch(q){const u_=new URL(q.url);if(u_.pathname.startsWith('/m/'))return this.media(q,u_);const r=u_.searchParams.get('r')==='dev'?'dev':'her',[a,b]=Object.values(new WebSocketPair());for(const s of this.st.getWebSockets(r))try{s.serializeAttachment({r:''});s.close(4000,'opened somewhere else')}catch(e){}this.st.acceptWebSocket(b,[r]);b.serializeAttachment({r});this.tell();b.send(JSON.stringify({t:'kvs',l:this.kv().exec('SELECT k,v FROM kv').toArray().map(x=>[x.k,x.v])}));if(r==='her'){const l=await this.st.storage.get('gifts');if(l&&l.length)b.send(JSON.stringify({t:'notes',l}))}return new Response(null,{status:101,webSocket:a})}
   async webSocketMessage(w,m){if(typeof m!=='string'||m.length>20000)return;const r=w.deserializeAttachment()?.r;if(!r)return;
     if(m.startsWith('{"t":"gift"')&&r==='dev'){let g;try{g=JSON.parse(m)}catch(e){return}const l=(await this.st.storage.get('gifts')||[]).slice(-7);l.push({s:s(g.s,160),at:Date.now()});await this.st.storage.put('gifts',l);for(const o of this.st.getWebSockets('her'))try{o.send(JSON.stringify({t:'notes',l}))}catch(e){}return}
+    /* the tree, the bag: kept here so it is the same for both, also when only one is home */
+    if(m.startsWith('{"t":"kv"')){let g;try{g=JSON.parse(m)}catch(e){return}if(!/^[a-z]{1,3}:[\w-]{1,28}$/.test(g.k||''))return;const q=this.kv();if(typeof g.v==='string'&&g.v.length<700){if(Number(q.exec('SELECT COUNT(*) c FROM kv').one().c)<700||q.exec('SELECT 1 x FROM kv WHERE k=?',g.k).toArray().length)q.exec('INSERT OR REPLACE INTO kv(k,v) VALUES(?,?)',g.k,g.v)}else q.exec('DELETE FROM kv WHERE k=?',g.k)}
     if(m.startsWith('{"t":"got"')&&r==='her'){await this.st.storage.delete('gifts');return}
     for(const o of this.st.getWebSockets(r==='her'?'dev':'her'))try{o.send(m)}catch(e){}}
   webSocketClose(w){try{w.serializeAttachment({r:''});w.close()}catch(e){}this.tell()}
