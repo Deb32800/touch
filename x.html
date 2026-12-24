@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="strict-origin-when-cross-origin"><title>x</title>
+<style>*{margin:0}html,body{height:100%;background:#0d0d12;overflow:hidden}#s{height:100%;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}#s::-webkit-scrollbar{display:none}#w{min-height:100%;display:grid;place-items:center}#p{width:100%;transform-origin:50% 0}#p .twitter-tweet,#p twitter-widget{margin:0 auto!important}</style>
+<div id="s"><div id="w"><div id="h"><div id="p"></div></div></div></div>
+<script>
+/* shows one post from X, as large as the screen allows. it holds nothing private: the post number is all it is given */
+const id=(location.hash.match(/^#(\d{5,25})$/)||[])[1],P=document.getElementById('p'),H=document.getElementById('h'),tell=o=>parent!==window&&parent.postMessage({x:id,...o},location.origin);let el=null,said=0;
+const fit=()=>{const W=innerWidth,V=innerHeight,w=Math.max(280,Math.min(550,W));P.style.width=w+'px';if(!el)return;const h=el.offsetHeight||1,z=W>w?Math.max(1,Math.min(W/w,Math.max(V/h,1.0))):1;P.style.transform='scale('+z+')';H.style.width=w*z+'px';H.style.height=h*z+'px';P.style.marginLeft=(w*z-w)/2+'px';if(h>60&&!said){said=1;tell({ok:1})}};
+const bad=w=>{if(!said){said=1;tell({bad:w})}};addEventListener('resize',fit);
+if(!id)bad('link');else{const s=document.createElement('script');s.src='https://platform.twitter.com/widgets.js';s.async=true;s.onerror=()=>bad('net');s.onload=()=>twttr.ready(t=>{fit();t.widgets.createTweet(id,P,{theme:'dark',dnt:true,conversation:'none',align:'center',width:Math.min(550,Math.max(280,innerWidth))}).then(e=>{if(!e){bad('gone');return}el=e;new ResizeObserver(fit).observe(e);fit();setTimeout(fit,600)}).catch(()=>bad('gone'))});document.head.append(s);setTimeout(()=>bad('net'),20000)}
+</script></html>
