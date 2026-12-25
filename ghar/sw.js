@@ -6,4 +6,4 @@ const keep=async(q,r)=>{if(!r.ok||r.status!==200)return;try{const c=await caches
 self.addEventListener('fetch',e=>{const q=e.request,u=new URL(q.url);if(q.method!=='GET'||!u.href.startsWith(root)||q.headers.has('range'))return;
   const page=q.mode==='navigate'||u.pathname.endsWith('/')||/\.(html|txt|json)$/.test(u.pathname),id=page&&!/\.(txt|json)$/.test(u.pathname)?root:u.href;
   e.respondWith((async()=>{const old=()=>caches.open(C).then(c=>c.match(id));if(!page){const o=await old();if(o)return o}
-    try{const r=await fetch(q);e.waitUntil(keep(id,r.clone()));return r}catch(x){const o=await old();if(o)return o;throw x}})())});
+    try{const r=await(page?fetch(q.url,{cache:'no-cache'}):fetch(q));e.waitUntil(keep(id,r.clone()));return r}catch(x){const o=await old();if(o)return o;throw x}})())});
