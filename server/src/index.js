@@ -24,7 +24,25 @@ const act=(a,log)=>{const q=String((Array.isArray(log)?log:[]).filter(x=>String(
 /* one slow answer must not keep her waiting: after a few seconds it is asked again, then another model */
 const soon=(p,ms)=>new Promise((y,n)=>{const t=setTimeout(()=>n('slow'),ms);p.then(v=>{clearTimeout(t);y(v)},e=>{clearTimeout(t);n(e)})});
 const ai=async(env,kind,ctx)=>{const p=prompt(kind,ctx||{});if(!p)return null;for(const m of MODELS){try{const r=await soon(env.AI.run(m,{messages:[{role:'system',content:p[0]},{role:'user',content:p[1]}],max_tokens:p[2],temperature:.95,chat_template_kwargs:{enable_thinking:false}}),3500);let t=read(r).replace(/<think>[\s\S]*?<\/think>/g,'').trim();if(!t)continue;if(kind==='chat'){const j=t.match(/\{[\s\S]*\}/);let o;try{o=JSON.parse(j[0])}catch(e){o={say:t.replace(/[{}"]/g,'').replace(/^say:/i,'')}}o={say:s(o.say,180).trim(),act:act(o.act,ctx&&ctx.log)};if(o.say)return o;continue}return s(t.replace(/^["'“]+|["'”]+$/g,''),150)}catch(e){console.log(m,String(e).slice(0,200))}}return null};
+/* X videos: the post's own mp4 on X's video server is found here, then both phones play it from there. nothing is kept, so it costs no room */
+const UA='Mozilla/5.0 (compatible; billi-ghar/1.0)';
+const xres=v=>{const m=v.match(/\/(\d+)x(\d+)\//);return m?[+m[1],+m[2]]:[0,0]};
+/* the first video of the post, the biggest one that is at most 720p (enough for a phone, and it starts fast) */
+const xpick=t=>{const l=[...new Set(t.match(/https:\/\/video\.twimg\.com\/[^"\\\s]+?\.mp4(?:\?[^"\\\s]*)?/g)||[])];if(!l.length)return null;
+  const g=v=>(v.match(/video\.twimg\.com\/[^/]+\/(\d+|[^/]+\.mp4)/)||[])[1],f=l.filter(v=>g(v)===g(l[0])),lo=v=>Math.min(...xres(v)),sm=f.filter(v=>lo(v)<=720);
+  const best=sm.length?sm.sort((a,b)=>lo(b)-lo(a))[0]:f.sort((a,b)=>lo(a)-lo(b))[0],[w,ht]=xres(best);return{u:best,r:w&&ht?+(w/ht).toFixed(3):0}};
+const xv=async id=>{for(const api of['api.fxtwitter.com','api.vxtwitter.com']){try{const r=await fetch(`https://${api}/i/status/${id}`,{headers:{'user-agent':UA},signal:AbortSignal.timeout(8000)});if(!r.ok)continue;
+    const j=await r.json(),v=xpick(JSON.stringify(j));if(!v)continue;const t=j.tweet||j;v.n=s(String(t.text||'').replace(/https?:\/\/t\.co\/\S+/g,'').trim(),60);return v}catch(e){}}return null};
 export default {async fetch(q,env){const u=new URL(q.url),o=q.headers.get('origin'),h=head(o);if(q.method==='OPTIONS')return new Response(null,{headers:h});
+  /* an X post number in, its video file out. answers are remembered for 6 hours so the same post is quick for the other phone */
+  if(u.pathname==='/xv'){if(!OK.test(o||'')||!await good(u.searchParams.get('k')))return new Response('{}',{status:403,headers:h});const id=u.searchParams.get('id')||'';if(!/^\d{5,25}$/.test(id))return new Response('{}',{status:400,headers:h});
+    const c=typeof caches!=='undefined'&&caches.default,ck=new Request('https://touch.cache/xv/'+id),hit=c&&await c.match(ck);if(hit)return new Response(await hit.text(),{headers:h});
+    const v=await xv(id);if(!v)return new Response('{}',{status:404,headers:h});const b=JSON.stringify(v);if(c)try{await c.put(ck,new Response(b,{headers:{'cache-control':'max-age=21600'}}))}catch(e){}return new Response(b,{headers:h})}
+  /* a plain video link from a site that does not let other pages draw its video: passed through as it comes, piece by piece. nothing is kept */
+  if(u.pathname==='/pv'){if(!OK.test(o||'')||!await good(u.searchParams.get('k')))return new Response('no',{status:403});let t=null;try{t=new URL(u.searchParams.get('u')||'')}catch(e){}if(!t||t.protocol!=='https:')return new Response('no',{status:400});
+    const fh={'user-agent':UA},rg=q.headers.get('range');if(rg)fh.range=rg;let r;try{r=await fetch(t.href,{headers:fh,redirect:'follow'})}catch(e){return new Response('no',{status:502})}
+    const ct=r.headers.get('content-type')||'';if(!r.ok||!/^(video\/|application\/octet-stream|binary\/)/i.test(ct)){try{r.body&&r.body.cancel()}catch(e){}return new Response('no',{status:r.ok?415:r.status})}
+    const oh={'access-control-allow-origin':o,'vary':'origin','content-type':ct,'accept-ranges':'bytes','cache-control':'private, max-age=3600'};for(const k of['content-length','content-range']){const x=r.headers.get(k);if(x)oh[k]=x}return new Response(r.body,{status:r.status,headers:oh})}
   if(u.pathname==='/ai'&&q.method==='POST'){let b;try{b=JSON.parse((await q.text()).slice(0,6000))}catch(e){return new Response('{}',{status:400,headers:h})}if(!await good(b.k))return new Response('{}',{status:403,headers:h});return new Response(JSON.stringify({t:await ai(env,b.kind,b.ctx)}),{headers:h})}
   /* their own videos and stickers. they arrive already locked: the key never comes here */
   if(u.pathname.startsWith('/m/')){if(!OK.test(o||'')||!await good(u.searchParams.get('k')))return new Response('{}',{status:403,headers:h});return env.HOUSE.get(env.HOUSE.idFromName('media')).fetch(q)}
