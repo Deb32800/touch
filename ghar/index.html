@@ -90,7 +90,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 if(/Android/.test(navigator.userAgent)){const l=document.createElement('link');l.rel='manifest';l.href='app.json';document.head.append(l)}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.appAsk=e});
 /* a new version: the house looks for it by itself, and one tap opens it */
-window.VER='280ff0df';window.BUILT='28 Dec, 21:16';window.BUILTAT='2026-12-28T21:16:00+09:00';let nw=0,lt=0;
+window.VER='0e661fd2';window.BUILT='28 Dec, 21:18';window.BUILTAT='2026-12-28T21:18:00+09:00';let nw=0,lt=0;
 /* the version is read from the game file that this page really opened, so it can never be wrong. one tap for one update, the button does not come back for the same one */
 const mine=()=>{const s=document.querySelector('script[src*="game.js?v="]'),m=s&&s.src.match(/v=(\w{8})/);return m?m[1]:VER},tried=()=>{try{return sessionStorage.getItem('ghar_u')}catch(e){return ''}};
 /* the time of the last update comes from the site itself, if it is newer than the one written here */
@@ -130,5 +130,5 @@ window.unlock=async say=>{const fail=m=>{say(m);return new Promise(()=>{})},k=lo
 <div id="deco"><div id="dg"></div><button id="dx">ho gaya</button><div id="db"><p id="dn_"></p><div id="dt"></div></div></div>
 <button id="mc" hidden aria-label="Mic is off"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21"/><path class="no" d="M4 4l16 16"/></svg></button><audio id="va" autoplay playsinline></audio>
 <div id="film"><button class="x" aria-label="Close">×</button></div><div id="vbox"><video id="vid" playsinline webkit-playsinline preload="auto"></video><audio id="aud" preload="auto"></audio></div>
-<div id="title"><div><h1>billi<span>ka ghar</span></h1><p id="sub">poora ghar aapka hai. aur woh bhi.</p></div><div><span id="sl">loading</span><button id="go">andar aao</button><small id="tv">28 Dec, 21:16</small></div></div>
-<script>{const c=document.createElement('canvas');if(!c.getContext('webgl2')){window.nogl=1;document.getElementById('sl').textContent='this browser cannot show 3D. open the same link in Chrome or Safari on your phone'}addEventListener('error',()=>{if(!document.querySelector('.ready'))document.getElementById('sl').textContent='something did not load. open the same link in Chrome or Safari'})}</script><script>if(!window.nogl){const s=document.createElement("script");s.type="module";s.src="game.js?v=280ff0df";document.body.append(s)}</script></body></html>
+<div id="title"><div><h1>billi<span>ka ghar</span></h1><p id="sub">poora ghar aapka hai. aur woh bhi.</p></div><div><span id="sl">loading</span><button id="go">andar aao</button><small id="tv">28 Dec, 21:18</small></div></div>
+<script>{const c=document.createElement('canvas');if(!c.getContext('webgl2')){window.nogl=1;document.getElementById('sl').textContent='this browser cannot show 3D. open the same link in Chrome or Safari on your phone'}addEventListener('error',()=>{if(!document.querySelector('.ready'))document.getElementById('sl').textContent='something did not load. open the same link in Chrome or Safari'})}</script><script>if(!window.nogl){const s=document.createElement("script");s.type="module";s.src="game.js?v=0e661fd2";document.body.append(s)}</script></body></html>
