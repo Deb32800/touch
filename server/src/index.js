@@ -24,8 +24,8 @@ const act=(a,log)=>{const q=String((Array.isArray(log)?log:[]).filter(x=>String(
 /* one slow answer must not keep her waiting: after a few seconds it is asked again, then another model */
 const soon=(p,ms)=>new Promise((y,n)=>{const t=setTimeout(()=>n('slow'),ms);p.then(v=>{clearTimeout(t);y(v)},e=>{clearTimeout(t);n(e)})});
 const ai=async(env,kind,ctx)=>{const p=prompt(kind,ctx||{});if(!p)return null;for(const m of MODELS){try{const r=await soon(env.AI.run(m,{messages:[{role:'system',content:p[0]},{role:'user',content:p[1]}],max_tokens:p[2],temperature:.95,chat_template_kwargs:{enable_thinking:false}}),3500);let t=read(r).replace(/<think>[\s\S]*?<\/think>/g,'').trim();if(!t)continue;if(kind==='chat'){const j=t.match(/\{[\s\S]*\}/);let o;try{o=JSON.parse(j[0])}catch(e){o={say:t.replace(/[{}"]/g,'').replace(/^say:/i,'')}}o={say:s(o.say,180).trim(),act:act(o.act,ctx&&ctx.log)};if(o.say)return o;continue}return s(t.replace(/^["'“]+|["'”]+$/g,''),150)}catch(e){console.log(m,String(e).slice(0,200))}}return null};
-/* X videos: the post's own mp4 on X's video server is found here, then both phones play it from there. nothing is kept, so it costs no room */
-const UA='Mozilla/5.0 (compatible; billi-ghar/1.0)';
+/* X videos: the post's own mp4 on X's video server is found here, then both phones play it through /pv. nothing is kept, so it costs no room */
+const UA='Mozilla/5.0 (compatible; billi-ghar/1.0)',XC=new Map();
 const xres=v=>{const m=v.match(/\/(\d+)x(\d+)\//);return m?[+m[1],+m[2]]:[0,0]};
 /* the first video of the post, the biggest one that is at most 720p (enough for a phone, and it starts fast) */
 const xpick=t=>{const l=[...new Set(t.match(/https:\/\/video\.twimg\.com\/[^"\\\s]+?\.mp4(?:\?[^"\\\s]*)?/g)||[])];if(!l.length)return null;
@@ -34,10 +34,14 @@ const xpick=t=>{const l=[...new Set(t.match(/https:\/\/video\.twimg\.com\/[^"\\\
 const xv=async id=>{for(const api of['api.fxtwitter.com','api.vxtwitter.com']){try{const r=await fetch(`https://${api}/i/status/${id}`,{headers:{'user-agent':UA},signal:AbortSignal.timeout(8000)});if(!r.ok)continue;
     const j=await r.json(),v=xpick(JSON.stringify(j));if(!v)continue;const t=j.tweet||j;v.n=s(String(t.text||'').replace(/https?:\/\/t\.co\/\S+/g,'').trim(),60);return v}catch(e){}}return null};
 export default {async fetch(q,env){const u=new URL(q.url),o=q.headers.get('origin'),h=head(o);if(q.method==='OPTIONS')return new Response(null,{headers:h});
-  /* an X post number in, its video file out. answers are remembered for 6 hours so the same post is quick for the other phone */
+  /* an X post number in, its video file out. answers are remembered for 6 hours so the same post is quick for the other phone
+     (in this Worker's memory: Cloudflare's cache does nothing on a workers.dev address). the phones play the file through /pv,
+     because X's video server turns away any browser that says which page it came from */
   if(u.pathname==='/xv'){if(!OK.test(o||'')||!await good(u.searchParams.get('k')))return new Response('{}',{status:403,headers:h});const id=u.searchParams.get('id')||'';if(!/^\d{5,25}$/.test(id))return new Response('{}',{status:400,headers:h});
+    const m=XC.get(id);if(m&&Date.now()-m.at<216e5)return new Response(m.b,{headers:h});
     const c=typeof caches!=='undefined'&&caches.default,ck=new Request('https://touch.cache/xv/'+id),hit=c&&await c.match(ck);if(hit)return new Response(await hit.text(),{headers:h});
-    const v=await xv(id);if(!v)return new Response('{}',{status:404,headers:h});const b=JSON.stringify(v);if(c)try{await c.put(ck,new Response(b,{headers:{'cache-control':'max-age=21600'}}))}catch(e){}return new Response(b,{headers:h})}
+    const v=await xv(id);if(!v)return new Response('{}',{status:404,headers:h});const b=JSON.stringify(v);XC.set(id,{b,at:Date.now()});if(XC.size>200)XC.delete(XC.keys().next().value);
+    if(c)try{await c.put(ck,new Response(b,{headers:{'cache-control':'max-age=21600'}}))}catch(e){}return new Response(b,{headers:h})}
   /* a plain video link from a site that does not let other pages draw its video: passed through as it comes, piece by piece. nothing is kept */
   if(u.pathname==='/pv'){if(!OK.test(o||'')||!await good(u.searchParams.get('k')))return new Response('no',{status:403});let t=null;try{t=new URL(u.searchParams.get('u')||'')}catch(e){}if(!t||t.protocol!=='https:')return new Response('no',{status:400});
     const fh={'user-agent':UA},rg=q.headers.get('range');if(rg)fh.range=rg;let r;try{r=await fetch(t.href,{headers:fh,redirect:'follow'})}catch(e){return new Response('no',{status:502})}
