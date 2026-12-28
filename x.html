@@ -7,12 +7,14 @@ const id=(location.hash.match(/^#(\d{5,25})$/)||[])[1],$=i=>document.getElementB
 const show=(k,r)=>{if(said)return;said=1;setTimeout(()=>{L.remove();if(k!=='g')H.classList.add('on')},k==='g'?0:250);tell({ok:1,k,r:+r.toFixed(3)})};
 /* the player needs 300 dots of width, so a tall video on a low screen is drawn at that and made smaller. a hair of the edge is cut, there X draws a line */
 const fit=()=>{if(!R)return;const W=innerWidth,V=innerHeight,sw=Math.min(W,V*R),w=Math.min(1000,Math.max(300,Math.round(sw)));P.style.width=w+'px';P.style.transform='translate(-3px,-3px) scale('+(sw+6)/w+')';H.style.width=Math.floor(sw)+'px';H.style.height=Math.floor(sw/R)-1+'px';show('v',R)};
-/* a video on its own grows wider than 550 dots, a written post never does */
-const post=()=>{const h=el.offsetHeight||400;H.classList.add('post');P.style.width=Math.min(550,innerWidth)+'px';show('p',Math.max(.62,Math.min(1.78,550/h)))};
-const look=n=>{const h=el.offsetHeight,f=el.querySelector('iframe')||el,w=f.offsetWidth;if(h>=60&&w>600&&n>1){R=w/h;fit();return}if(n>(h>=60?14:70)){h>=60?post():gone();return}setTimeout(()=>look(n+1),180)};
+/* a video alone shrinks with the room it is given, a written post keeps its size */
+const post=()=>{H.classList.add('post');P.style.width=Math.min(550,innerWidth)+'px';setTimeout(()=>{const h=el.offsetHeight||400;H.style.display='grid';H.style.alignContent=h<innerHeight?'center':'start';show('p',Math.max(.62,Math.min(1.78,550/h)))},350)};
+const look=(n,h1)=>{const h=el.offsetHeight;if(!h1){if(h>=60&&n>1){P.style.width='565px';setTimeout(()=>look(0,h),150);return}n>60?gone():setTimeout(()=>look(n+1,0),180);return}if(h/h1<.8){R=565/h;fit();return}n>10?post():setTimeout(()=>look(n+1,h1),180)};
 /* X gives nothing for this post here: the way to X itself, where they are logged in */
 const gone=()=>{if(said)return;const g=$('g');g.querySelector('p').textContent='X ye video yahan chalne nahi deta (shayad 18+, private ya delete). X mein login karke dekho';g.querySelector('a').href='https://x.com/i/status/'+id;g.classList.add('on');show('g',1.78)};
 const net=()=>{if(!said){said=1;L.remove();tell({bad:'net'})}};addEventListener('resize',()=>R?fit():H.classList.contains('post')&&(P.style.width=Math.min(550,innerWidth)+'px'));
-const make=t=>{const my=++tries;P.innerHTML='';el=null;const again=()=>{if(my!==tries||el||said)return;tries<3?setTimeout(()=>make(t),700):gone()};setTimeout(again,9000);t.widgets.createTweet(id,P,{theme:'dark',dnt:true,conversation:'none',mediaMaxWidth:1000}).then(e=>{if(my!==tries||said)return;if(!e)return again();el=e;look(0)}).catch(again)};
+const make=t=>{const my=++tries;P.innerHTML='';el=null;const again=()=>{if(my!==tries||el||said)return;tries<2?setTimeout(()=>make(t),700):gone()};setTimeout(again,tries>1?6000:9000);t.widgets.createTweet(id,P,{theme:'dark',dnt:true,conversation:'none',mediaMaxWidth:1000}).then(e=>{if(my!==tries||said)return;if(!e)return again();el=e;look(0,0)}).catch(again)};
+/* X says at once when it has nothing to show here */
+addEventListener('message',e=>{if(!/^https:\/\/platform\.(twitter|x)\.com$/.test(e.origin)||el)return;let t='';try{t=typeof e.data==='string'?e.data:JSON.stringify(e.data)}catch(q){}if(/no_results/.test(t))gone()});
 if(!id)net();else{const go=n=>{const s=document.createElement('script');s.src='https://platform.twitter.com/widgets.js';s.async=true;s.onerror=()=>n?setTimeout(()=>go(n-1),1200):net();s.onload=()=>twttr.ready(make);document.head.append(s)};go(2)}
 </script></html>
